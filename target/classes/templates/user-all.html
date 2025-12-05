@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <div th:replace="~{fragments/head}"></div>
+    <title>Все пользователи - Берри</title>
+</head>
+<body>
+<div th:replace="~{fragments/navbar}"></div>
+
+<main class="container">
+    <hgroup>
+        <h1>Все пользователи</h1>
+        <p>Управление пользователями системы</p>
+    </hgroup>
+
+    <div th:if="${successMessage}" class="alert success">
+        <p th:text="${successMessage}"></p>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(users)}">
+        <table role="grid">
+            <thead>
+            <tr>
+                <th>Имя</th>
+                <th>Username</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.fullName}"></td>
+                <td th:text="${user.username}"></td>
+                <td>
+                    <form th:action="@{/users/delete/{userId}(userId=${user.id})}" method="post">
+                        <button type="submit" class="secondary"
+                                onclick="return confirm('Вы уверены, что хотите отменить заказ?')">
+                            Удалить пользователя
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${#lists.isEmpty(users)}" class="text-center">
+        <p><em>Пользователи не найдены</em></p>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer}"></div>
+
+<style>
+    .alert.success {
+        background: var(--pico-ins-color);
+        color: white;
+        padding: 1rem;
+        border-radius: var(--pico-border-radius);
+        margin-bottom: 1rem;
+    }
+    .text-center {
+        text-align: center;
+    }
+</style>
+</body>
+</html>

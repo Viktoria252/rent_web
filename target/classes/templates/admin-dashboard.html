@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<div th:replace="~{fragments/head}"></div>
+  <title>Админ панель - Берри</title>
+</head>
+<body>
+<div th:replace="~{fragments/navbar}"></div>
+
+<main class="container">
+  <hgroup>
+    <h1>Админ панель</h1>
+    <p>Управление системой</p>
+  </hgroup>
+
+  <div class="grid">
+    <article class="card">
+      <h3>Статистика</h3>
+      <p><strong>Пользователей:</strong> <span th:text="${totalUsers}">0</span></p>
+      <p><strong>Оборудования:</strong> <span th:text="${totalEquipments}">0</span></p>
+    </article>
+
+    <article class="card">
+      <h3>Управление</h3>
+      <p><a href="/equipments/add">Добавить оборудование</a></p>
+      <p><a href="/users/all">Управление пользователями</a></p>
+      <p><a href="/orders/all">Управление заказами</a></p>
+    </article>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer}"></div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <div th:replace="~{fragments/head}"></div>
+    <title th:text="${equipmentDetails.title} + ' - Берри'">Товар - Берри</title>
+</head>
+<body>
+<div th:replace="~{fragments/navbar}"></div>
+
+<main class="container">
+    <!-- Сообщения об успехе/ошибке -->
+    <div th:if="${successMessage}" class="alert success">
+        <p th:text="${successMessage}"></p>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert error">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
+    <div th:if="${equipmentDetails}">
+        <article class="card">
+            <div class="grid">
+                <div>
+                    <img th:src="${equipmentDetails.image}"
+                         th:alt="${equipmentDetails.title}"
+                         style="max-width: min(100%, 400px); height: auto;">
+                </div>
+                <div>
+                    <h2 th:text="${equipmentDetails.title}"></h2>
+                    <p><strong>Категория:</strong> <span th:text="${equipmentDetails.category}"></span></p>
+                    <p><strong>Бренд:</strong> <span th:text="${equipmentDetails.brand}"></span></p>
+                    <p><strong>Описание:</strong> <span th:text="${equipmentDetails.description}"></span></p>
+                    <p><strong>Цена аренды:</strong> <span th:text="${#numbers.formatDecimal(equipmentDetails.dailyprice, 0, 'COMMA', 0, 'POINT')}"></span> ₽/сутки</p>
+                    <p><strong>Депозит:</strong> <span th:text="${#numbers.formatDecimal(equipmentDetails.deposit, 0, 'COMMA', 0, 'POINT')}"></span> ₽</p>
+
+                    <!-- Для авторизованных пользователей -->
+                    <div sec:authorize="isAuthenticated()">
+                        <!-- Форма выбора дат аренды -->
+                        <form th:action="@{/orders/create}" method="get" class="rental-form">
+                            <input type="hidden" name="equipmentId" th:value="${equipmentDetails.id}">
+
+                            <div class="grid date-selector">
+                                <div>
+                                    <label for="startDate"><strong>Дата начала аренды:</strong></label>
+                                    <input type="date" id="startDate" name="startDate" required
+                                           th:value="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                                           th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                                </div>
+                                <div>
+                                    <label for="endDate"><strong>Дата окончания аренды:</strong></label>
+                                    <input type="date" id="endDate" name="endDate" required
+                                           th:value="${#temporals.format(#temporals.createToday().plusDays(1), 'yyyy-MM-dd')}"
+                                           th:min="${#temporals.format(#temporals.createToday().plusDays(1), 'yyyy-MM-dd')}">
+                                </div>
+                            </div>
+
+                            <!-- Сообщение о минимальном периоде -->
+                            <div class="alert info">
+                                <small>Минимальный период аренды - 1 день</small>
+                            </div>
+
+                            <!-- Кнопка перехода к оформлению -->
+                            <button type="submit" class="primary rent-btn">
+                                Перейти к оформлению аренды
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Для неавторизованных пользователей -->
+                    <div sec:authorize="!isAuthenticated()">
+                        <div class="alert secondary">
+                            <p>Для аренды оборудования необходимо <a th:href="@{/login}">войти в систему</a></p>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка назад -->
+                    <a href="/equipments/all" class="secondary back-btn">
+                        Назад к каталогу
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div th:unless="${equipmentDetails}" class="text-center">
+        <p><em>Товар не найден</em></p>
+        <a href="/equipments/all" role="button">Вернуться к каталогу</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer}"></div>
+
+<style>
+    .responsive-img {
+        max-width: min(100%, 400px);
+        height: 300px;
+        object-fit: cover;
+        border-radius: var(--pico-border-radius);
+    }
+    .alert {
+        padding: 1rem;
+        border-radius: var(--pico-border-radius);
+        margin-bottom: 1rem;
+    }
+    .alert.success {
+        background: var(--pico-ins-color);
+        color: white;
+    }
+    .alert.error {
+        background: var(--pico-del-color);
+        color: white;
+    }
+    .alert.secondary {
+        background: var(--pico-secondary);
+        color: white;
+    }
+    .alert.info {
+        background: var(--pico-muted-color);
+        color: var(--pico-color);
+        padding: 0.5rem;
+    }
+    .date-selector {
+        margin: 1.5rem 0;
+    }
+    .rent-btn {
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .back-btn {
+        width: 100%;
+        margin-top: 0.5rem;
+        display: inline-block;
+        text-align: center;
+    }
+    .rental-form {
+        margin-bottom: 1rem;
+    }
+</style>
+</body>
+</html>

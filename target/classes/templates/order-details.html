@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{fragments/head}"></div>
+  <title>Детали заказа - Берри</title>
+</head>
+<body>
+<div th:replace="~{fragments/navbar}"></div>
+
+<main class="container">
+  <hgroup>
+    <h1>Детали заказа</h1>
+    <p>Подробная информация о заказе</p>
+  </hgroup>
+
+  <div th:if="${order}">
+    <article class="card">
+      <h3>Заказ #<span th:text="${order.id}"></span></h3>
+
+      <p><strong>Дата начала:</strong> <span th:text="${order.startDate}"></span></p>
+      <p><strong>Дата окончания:</strong> <span th:text="${order.endDate}"></span></p>
+      <p><strong>Общая стоимость:</strong> <span th:text="${order.totalCost}"></span> ₽</p>
+      <p><strong>Депозит:</strong> <span th:text="${equipment.deposit}"></span> ₽</p>
+      <p><strong>Цена в день:</strong> <span th:text="${equipment.dailyprice}"></span> ₽</p>
+      <p><strong></strong><span th:text="${equipment.title}"></span></p>
+      <img th:src="${equipment.image}"
+           th:alt="${equipment.title}"
+           class="equipment-image"
+           onerror="this.src='/images/placeholder.jpg'" style="max-width: min(100%, 400px); height: auto;">
+      <div>
+
+      <form th:action="@{/orders/cancel/{orderId}(orderId=${order.id})}" method="post">
+          <button type="submit" class="secondary"
+                  onclick="return confirm('Вы уверены, что хотите отменить заказ?')">
+            Отменить заказ
+          </button>
+        </form>
+      </div>
+    </article>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer}"></div>
+</body>
+</html>

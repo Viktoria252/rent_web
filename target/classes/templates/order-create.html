@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <div th:replace="~{fragments/head}"></div>
+  <title>Оформление аренды - Берри</title>
+</head>
+<body>
+<div th:replace="~{fragments/navbar}"></div>
+
+<main class="container">
+  <div th:if="${orderDetails}">
+    <div class="grid">
+      <!-- Информация о заказе -->
+      <div>
+        <article class="card">
+          <header>
+            <h2>Подтверждение аренды</h2>
+          </header>
+
+          <h4>Детали аренды</h4>
+          <div class="grid">
+            <div>
+              <strong>Период аренды:</strong><br>
+              <span th:text="${#temporals.format(orderDetails.startDate, 'dd.MM.yyyy')}"></span> -
+              <span th:text="${#temporals.format(orderDetails.endDate, 'dd.MM.yyyy')}"></span>
+            </div>
+            <div>
+              <strong>Количество дней:</strong><br>
+              <span th:text="${orderDetails.daysCount}"></span> дней
+            </div>
+          </div>
+
+          <div class="grid">
+            <div>
+              <strong>Стоимость аренды:</strong><br>
+              <span th:text="${orderDetails.dailyPrice}"></span>0 ₽ ×
+              <span th:text="${orderDetails.daysCount}"></span> дней =
+              <span th:text="${#numbers.formatDecimal(orderDetails.rentalCost, 0, 'COMMA', 0, 'POINT')}"></span> ₽
+            </div>
+            <div>
+              <strong>Депозит:</strong><br>
+              <span th:text="${orderDetails.deposit}"></span>0 ₽
+            </div>
+          </div>
+
+          <div class="total-cost">
+            <h4>Итого к оплате:
+              <span th:text="${#numbers.formatDecimal(orderDetails.totalCost, 0, 'COMMA', 0, 'POINT')}"></span> ₽
+            </h4>
+            <small>(аренда + депозит)</small>
+          </div>
+
+          <!-- Форма подтверждения заказа -->
+          <form th:action="@{/orders/create}" method="post">
+            <input type="hidden" name="equipmentId" th:value="${orderDetails.equipmentId}">
+            <input type="hidden" name="startDate" th:value="${orderDetails.startDate}">
+            <input type="hidden" name="endDate" th:value="${orderDetails.endDate}">
+
+            <div class="grid">
+              <button type="button" class="secondary" onclick="history.back()">
+                Назад
+              </button>
+              <button type="submit" class="primary">
+                Подтвердить аренду
+              </button>
+            </div>
+          </form>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div th:unless="${orderDetails}" class="text-center">
+    <article class="card">
+      <p><em>Ошибка при оформлении заказа</em></p>
+      <a href="/equipments/all" role="button">Вернуться к каталогу</a>
+    </article>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer}"></div>
+
+<style>
+  .responsive-img {
+      max-width: min(100%, 200px);
+      height: 150px;
+      object-fit: cover;
+      border-radius: var(--pico-border-radius);
+  }
+  .total-cost {
+      background: var(--pico-card-background-color);
+      padding: 1rem;
+      border-radius: var(--pico-border-radius);
+      margin: 1rem 0;
+      text-align: center;
+  }
+  .card {
+      margin-bottom: 1rem;
+  }
+</style>
+</body>
+</html>
